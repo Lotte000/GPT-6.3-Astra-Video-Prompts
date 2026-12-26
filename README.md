@@ -1,9 +1,9 @@
-# FrameCue
+# GPT-6.3 Astra Video Prompts · FrameCue
 
 **Direct a video with GPT‑6.3 Astra and Codex, one cut at a time.**  
 中英文视频导演工具包，输入创意，生成逐镜指令，检查成片。
 
-[简体中文](README.zh-CN.md) · [Copy a prompt](PROMPTS.md) · [Download ZIP](https://github.com/Lotte000/FrameCue/archive/refs/heads/main.zip) · [Worked example](SHOTBOOK.md)
+[简体中文](README.zh-CN.md) · [Copy a prompt](PROMPTS.md) · [Download ZIP](https://github.com/Lotte000/GPT-6.3-Astra-Video-Prompts/archive/refs/heads/main.zip) · [Worked example](SHOTBOOK.md)
 
 ![A brass clock shown at three beats of the story](storyboard.svg)
 
@@ -12,7 +12,7 @@
 ## Use it in a minute
 
 1. **In chat** · Copy the [director prompt](PROMPTS.md), replace its first line and attach your own assets. For a quick test, paste the example below.
-2. **Offline builder** · [Save index.html](https://github.com/Lotte000/FrameCue/raw/refs/heads/main/index.html) or unzip the project and open it locally. Choose an example, click **Load & replace**, edit the beats and copy the output into chat. No installation or API key for the builder.
+2. **Offline builder** · [Save index.html](https://github.com/Lotte000/GPT-6.3-Astra-Video-Prompts/raw/refs/heads/main/index.html) or unzip the project and open it locally. Choose an example, click **Load & replace**, edit the beats and copy the output into chat. No installation or API key for the builder.
 3. **In Codex** · Open the extracted repository as a workspace. Invoke `$framecue` from the [bundled skill](.agents/skills/framecue/SKILL.md). To use it in another project, copy the entire framecue folder to that project's `.agents/skills/`. [Codex skill discovery](https://developers.openai.com/codex/skills)
 
 ```text
