@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>FrameCue · Director desk</title>
+<style>
+*{box-sizing:border-box}body{background:#111518;color:#f8f3e8;margin:auto;max-width:1180px;padding:3vw;font:16px/1.55 system-ui,sans-serif}nav,.row,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{justify-content:space-between}b{font-size:23px;letter-spacing:-1px}b:before{content:'◩';color:#ff996b;margin-right:10px}h1{font:normal clamp(28px,4.5vw,60px)/1.15 Georgia,serif;margin:36px 0 10px}p,small{color:#b8c2c6}
+main{display:grid;grid-template-columns:1fr 1.13fr;gap:32px;margin:28px auto}section{min-width:0}label{display:block;margin-bottom:14px;color:#bfcbca;font-size:14px}.row label{flex:1;min-width:90px}select,input,textarea,button{border-radius:7px;border:1px solid #435054;background:#1d2428;color:#fff;font:inherit;padding:10px}select,input,textarea{display:block;width:100%;margin-top:6px}textarea{resize:vertical;min-height:80px}button{cursor:pointer;font-weight:600}button:hover{border-color:#ff996b}#copy{background:#ff996b;color:#171818}#output{background:#faf4e9;color:#27251f;height:430px;padding:20px;font:15px/1.7 system-ui}#strip{display:flex;gap:3px;margin-bottom:12px}#strip span{background:#b2dacd;color:#132728;padding:10px 5px;font:12px monospace;text-align:center;border-radius:4px;overflow:hidden}#strip span:nth-child(even){background:#f4bd83}footer{margin-top:14px}#status{color:#ffbc91}button:disabled{opacity:.45}summary{cursor:pointer} @media(max-width:760px){main{grid-template-columns:1fr}body{padding:20px}}
+</style>
+<nav><b>FrameCue</b><small>DIRECTOR DESK &nbsp; / &nbsp; 01</small><button id="language">English</button></nav>
+<h1 id="heading"></h1><p id="intro"></p>
+<main><section>
+<div class="row"><label><span id="a"></span><select id="preset"></select></label><button id="load"></button></div>
+<label><span id="b"></span><textarea id="brief" rows="3"></textarea></label>
+<div class="row">
+<label><span id="c"></span><input type="number" id="sec" min="1" max="3600"></label>
+<label>FPS<select id="fps"><option>24</option><option>25</option><option>30</option><option>50</option><option>60</option></select></label>
+<label><span id="d"></span><select id="ratio"><option>9:16</option><option>16:9</option><option>1:1</option><option>4:5</option><option>21:9</option></select></label></div>
+<label><span id="e"></span><textarea id="anchors" rows="2"></textarea></label>
+<label><span id="f"></span><textarea id="beats" rows="4"></textarea></label>
+<label><span id="g"></span><select id="mode"></select></label>
+</section><section>
+<div id="strip"></div>
+<label><span id="h"></span><textarea id="output" readonly></textarea></label>
+<footer><button id="copy"></button><button id="save"></button><small id="status" role="status"></small></footer>
+</section></main>
+<script>
+const presets=[
+ [
+  "小说悬疑",
+  "Fiction",
+  "停电后，独居的钟表匠发现门外有人在给他屋里的钟上发条。",
+  "During a blackout, a watchmaker living alone hears someone outside winding his indoor clock.",
+  18,
+  "9:16",
+  "铜钟右上角一道划痕，窗光自左，人物始终朝右。",
+  "Brass clock scratched at upper right, window light from left, watchmaker faces right.",
+  [
+   "秒针停下，留半秒寂静",
+   "门外传来上弦声，钟表匠把手从钟上移开",
+   "手已离开，秒针倒走两格，切黑"
+  ],
+  [
+   "Second hand stops. Hold half a second of silence",
+   "A winding sound outside. He withdraws his hand",
+   "With his hand clear, the clock ticks backward twice. Cut to black"
+  ]
+ ],
+ [
+  "产品广告",
+  "Product",
+  "展示一盏可转动遮光片的桌灯怎样把眩光变成一线暖光。",
+  "Show how a desk lamp’s rotating shade turns glare into a warm sliver.",
+  12,
+  "16:9",
+  "琥珀色圆灯，哑黑半圆遮光片，轴在圆心，锁定曝光。",
+  "Amber disk, matte black semicircle, central pivot, locked exposure.",
+  [
+   "书页反光刺眼，固定俯拍",
+   "轴心特写，遮光片顺时针旋转 90 度",
+   "回到原机位，纸张纹理可见，最后静止一秒"
+  ],
+  [
+   "Overhead glare obscures paper grain",
+   "Close on pivot. Shade rotates 90 degrees clockwise",
+   "Match the opening. Grain is visible. Hold one second"
+  ]
+ ],
+ [
+  "软件演示",
+  "App demo",
+  "演示 CaptionUnroll 如何保留一次有意重复的台词。",
+  "Show how CaptionUnroll restores an intentional repeat.",
+  15,
+  "16:9",
+  "同一窗口和缩放比例。用示例字幕，隐藏私人信息，使用真实界面。",
+  "Same window and zoom. Use demo subtitles, hide personal data, capture real UI.",
+  [
+   "展示两处去重和左侧原句",
+   "取消第一处勾选，指针离开文字",
+   "圈出恢复的句子和剩余一处去重的计数"
+  ],
+  [
+   "Show two cuts beside the original",
+   "Uncheck the first cut and move the pointer clear",
+   "Highlight the restored line and the one remaining cut"
+  ]
+ ],
+ [
+  "知识动画",
+  "Explainer",
+  "解释路灯下行人的影子为什么先变短，再变长。",
+  "Explain why a pedestrian’s shadow shortens then grows under a lamp.",
+  24,
+  "9:16",
+  "侧视正交，单点光源，等比例地面，光线穿过头顶延伸至地面。",
+  "Orthographic side view, point light, fixed ground scale, ray from lamp through head to ground.",
+  [
+   "人从左走向灯柱，标记脚和影子末端",
+   "走到灯下，影子缩至脚边",
+   "继续向右走，影子向右伸长，同屏对照起点"
+  ],
+  [
+   "Walk from left. Mark feet and shadow tip",
+   "Under the lamp the shadow contracts to the feet",
+   "Walk right. Shadow grows rightward. Compare with start"
+  ]
+ ],
+ [
+  "素材剪辑",
+  "Footage edit",
+  "从自有旅行素材剪出一段从车站到海边的短片。",
+  "Edit owned travel footage into a journey from station to sea.",
+  30,
+  "9:16",
+  "只使用提供的素材，保留现场声，缺镜头标出补拍，不虚构文件名。",
+  "Use supplied clips and location sound. Flag missing pickups. Never invent filenames.",
+  [
+   "车站内一只轮子进入画面",
+   "沿相同方向切到车窗，提前听见海浪",
+   "抵达海边，镜头停住，让浪声收尾"
+  ],
+  [
+   "A wheel enters at the station",
+   "Match movement through a train window. Prelap waves",
+   "Arrive at the shore. Hold the view and let surf finish"
+  ]
+ ],
+ [
+  "三维短片",
+  "3D short",
+  "一台旧投影仪最后一次亮起，在墙上放出一只飞走的纸鸟。",
+  "An old projector lights up one last time. A paper bird flies away on the wall.",
+  15,
+  "16:9",
+  "蓝色金属外壳，缺一个旋钮。投影仪在左，墙在右。纸鸟只出现在光斑内。",
+  "Blue casing with a missing knob. Projector left, wall right. Bird visible only inside the beam.",
+  [
+   "齿轮启动，光束从左向右亮起",
+   "光斑里的纸鸟展开折翼，铰链沿折痕转动",
+   "鸟飞出光斑消失，齿轮停止，光线熄灭"
+  ],
+  [
+   "Gears engage. Beam appears left to right",
+   "Paper bird opens wings on crease hinges inside the light",
+   "Bird exits the spot and vanishes. Gears stop, then light dies"
+  ]
+ ]
+]
+function build({brief,anchors,beats,seconds,fps,ratio,mode,en}){
+ const t=(cn,english)=>en?english:cn
+ const lines=beats.split(/\r?\n/).map(v=>v.trim()).filter(Boolean)
+ const total=seconds*fps
+ if(!brief.trim()||!Number.isInteger(seconds)||seconds<1||seconds>3600||!lines.length||lines.length>Math.min(total,100))throw Error(t('请填创意、1 至 3600 整秒和 1 至 100 个镜头，每镜至少一帧。','Enter a brief, 1–3600 whole seconds and 1–100 shots, at least one frame each.'))
+ const cuts=lines.map((beat,i)=>({id:'S'+String(i+1).padStart(2,'0'),start:Math.round(total*i/lines.length),end:Math.round(total*(i+1)/lines.length),beat}))
+ const prompt=[
+ t('用中文担任视频导演。目标观众在最后应能看懂什么？用一个可见的变化回答。','Direct this video in English. Establish the visible change the audience should understand by the end.'),
+ brief.trim(),ratio+' · '+seconds+'s · '+fps+' fps · '+total+t(' 帧，起始帧包含，结束帧不包含。',' frames, exclusive out.'),
+ t('连续性与素材要求 — ','Continuity and assets — ')+(anchors.trim()||t('先固定外观、空间和光线。','Establish appearance, geography and light.')),
+ t('初始时间表（帧）。按动作与实测语音调节切点，保持总长，转场不重复计时。','Starting frame budget. Refine for motion and measured speech. Preserve total duration, counting transitions once.'),
+ ...cuts.map(c=>c.id+' ['+c.start+', '+c.end+') '+c.beat),
+ t('逐镜写独立可复制的提示词，重复关键外观。交代景别、首帧、一个主要动作与接触时刻、运镜、光线、末帧、剪切动机、声音和失败判据。让前一镜末态衔接下一镜。文字后期叠加。工具参数与描述分开，不虚构素材或参数。','Write a standalone prompt per shot with identity anchors, scale, opening, one timed action and contact, camera move, light, end state, edit motivation, sound and a failure test. Match adjacent states. Composite exact type later. Separate supported controls from prose. Never invent files or settings.'),
+ [t('只交付提示词和核对后的帧表，不渲染。','Return prompts and a checked frame list only. Do not render.'),
+ t('检查可用工具。先预演风险最高的一镜，再用可用工具制作全片。保留可编辑源文件，核验成片参数、切点、接触、字幕和音画。没有渲染器时提供可执行步骤并标明缺口。不得声称完成未做的检查。','Inspect tools. Prove the riskiest shot, then make the movie with available tools. Deliver editable sources and verify metadata, cuts, contact, captions and sync. If blocked, supply runnable steps and list outstanding work. Claim only performed checks.'),
+ t('审查附带粗剪，按时间码列出偏差、最小修改与复验方法。无视频时只审计划，不虚构已看片。','Review the attached rough cut. List timecoded defects, minimal changes and retests. Without video, review the plan only.')][mode]
+ ].join('\n\n')
+ return {prompt,cuts}
+}
+</script>
+<script>
+const $=id=>document.getElementById(id)
+let en=Number(!navigator.language.startsWith('zh'))
+const text={heading:['从一句创意，到每一个切点。','From first idea to final cut.'],intro:['本地生成导演指令。复制给 GPT‑6.3，素材请在对话里另附。','Build a prompt locally. Paste it into GPT‑6.3 and attach assets separately.'],a:['案例库','Examples'],load:['载入并替换','Load & replace'],b:['创意与声音要求','Brief and sound'],c:['秒数','Seconds'],d:['画幅','Aspect'],e:['固定细节与素材','Anchors and assets'],f:['每行一镜，初始时长均分','One shot per line, initially equal time'],g:['交付方式','Deliverable'],h:['导演指令 · 只读预览','Director prompt · preview'],copy:['复制提示词','Copy prompt'],save:['保存 TXT','Save TXT'],language:['English','中文']}
+function draw(){
+ $('status').textContent='';$('strip').replaceChildren()
+ try{
+ const {prompt,cuts}=build({brief:$('brief').value,anchors:$('anchors').value,beats:$('beats').value,seconds:+$('sec').value,fps:+$('fps').value,ratio:$('ratio').value,mode:$('mode').selectedIndex,en})
+ $('output').value=prompt
+ cuts.forEach(c=>{let s=document.createElement('span');s.style.flex=c.end-c.start;s.title=c.beat;s.textContent=c.id+' · '+(c.end-c.start)+'f';$('strip').append(s)})
+ }catch(e){$('output').value='';$('status').textContent=e.message}
+ $('copy').disabled=$('save').disabled=!$('output').value
+}
+function translate(){
+ document.documentElement.lang=en?'en':'zh-CN'
+ for(const [id,labels] of Object.entries(text))$(id).textContent=labels[en]
+ function options(id,items){const el=$(id),index=Math.max(0,el.selectedIndex);el.replaceChildren(...items.map(label=>new Option(label)));el.selectedIndex=index}
+ options('preset',presets.map(p=>p[en]))
+ options('mode',en?['Prompts only','Make video','Review cut']:['只要提示词','制作成片','审查粗剪'])
+}
+function load(){
+ const p=presets[$('preset').selectedIndex]
+ $('brief').value=p[2+en];$('sec').value=p[4];$('ratio').value=p[5];$('anchors').value=p[6+en];$('beats').value=p[8+en].join('\n');draw()
+}
+$('language').onclick=()=>{
+ const p=presets[$('preset').selectedIndex]
+ const pairs=[['brief',2],['anchors',6],['beats',8]]
+ for(const [id,i] of pairs){const val=k=>i===8?p[k].join('\n'):p[k];if($(id).value===val(i+en))$(id).value=val(i+1-en)}
+ en=1-en;translate();draw()
+}
+$('load').onclick=load
+document.querySelector('section').oninput=draw
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('output').value);$('status').textContent=en?'Copied':'已复制'}catch{$('output').select();$('status').textContent='Ctrl/Cmd + C'}}
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('output').value],{type:'text/plain;charset=utf-8'}));a.download='FrameCue.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+translate();load()
+</script></html>
