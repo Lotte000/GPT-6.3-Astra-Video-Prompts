@@ -1,7 +1,7 @@
-# FrameCue · 视频导演提示词工具包
+# GPT-6.3 Astra 视频提示词与导演工具包 · FrameCue
 
 **把一个点子交给 GPT‑6.3 Astra，从分镜、制作一直做到验片。**  
-[English](README.md) · [中文总提示词与返修指令](PROMPTS.md) · [下载完整项目](https://github.com/Lotte000/FrameCue/archive/refs/heads/main.zip)
+[English](README.md) · [中文总提示词与返修指令](PROMPTS.md) · [下载完整项目](https://github.com/Lotte000/GPT-6.3-Astra-Video-Prompts/archive/refs/heads/main.zip)
 
 ![倒走两格的三幅钟面状态示意图](storyboard.svg)
 
@@ -10,7 +10,7 @@
 ## 三种用法，任选一种
 
 1. **直接发给 GPT**　复制[中文导演总提示词](PROMPTS.md)，把第一行换成你的创意。真人录屏、图片、原稿等素材另附在对话里。
-2. **用离线生成器**　[保存 index.html](https://github.com/Lotte000/FrameCue/raw/refs/heads/main/index.html)，或下载 ZIP 解压，双击打开。选案例后点「载入并替换」，一行写一个镜头，选择时长、帧率、画幅和交付方式，再复制指令。无需安装或填写 API 密钥。
+2. **用离线生成器**　[保存 index.html](https://github.com/Lotte000/GPT-6.3-Astra-Video-Prompts/raw/refs/heads/main/index.html)，或下载 ZIP 解压，双击打开。选案例后点「载入并替换」，一行写一个镜头，选择时长、帧率、画幅和交付方式，再复制指令。无需安装或填写 API 密钥。
 3. **交给 Codex**　把解压后的项目作为工作区打开，输入下面的指令。要让其他项目也能调用，把[整个 framecue 文件夹](.agents/skills/framecue/)复制到目标项目的 `.agents/skills/` 下。[Codex 技能说明](https://developers.openai.com/codex/skills)
 
 ```text
